@@ -123,7 +123,8 @@ class Pacman:
 
 
 
-    def draw(self, maze_surface: pygame.Surface, cell_size: float) -> None:
+    def draw(self, maze_surface: pygame.Surface, cell_size: float) -> tuple:
+        ate_gum = (False, False)
         vertical_position = 0
         horizontal_position = 0
         if not self.started:
@@ -143,11 +144,14 @@ class Pacman:
         pacman_rect.center = (pacman_x, pacman_y)
 
         radius = real_cell_size  * 0.92 / 2
-
+        
         for row in self.maze.maze_cells:
             for cell in row:
                 if pacman_rect.colliderect(cell.gum_rect):
-                    cell.gum = False
+                    if cell.gum:
+                        cell.gum = False
+                        ate_gum = (True, cell.is_super)
+                    
 
         pygame.draw.circle(maze_surface, "yellow", pacman_rect.center, radius)
 
@@ -157,3 +161,4 @@ class Pacman:
                 MAZE_BACKGROUND_COLOR,
                 self.get_mouth_coords(pacman_rect.center[0], pacman_rect.center[1], radius)
             )
+        return ate_gum

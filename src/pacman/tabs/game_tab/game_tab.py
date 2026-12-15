@@ -69,6 +69,7 @@ class GameTab:
             cell_size=self.cell_size,
             maze=self.maze
         )
+        self.score = 0
 
     def generate_maze(
         self, level_columns: int, level_rows: int, seed: int
@@ -82,5 +83,12 @@ class GameTab:
 
     def draw(self, surface: pygame.Surface) -> None:
         self.maze.draw()
-        self.pacman.draw(self.maze.maze_surface, self.cell_size)
+        ate_gum = self.pacman.draw(self.maze.maze_surface, self.cell_size)
+        if ate_gum[0]:
+            self.score += self.data.points_per_super_pacgum if ate_gum[1] else self.data.points_per_pacgum
+        font = pygame.font.Font(None, 24)
+
+        text = font.render(f"Score: {self.score}", True, "white")
+
+        self.maze.maze_surface.blit(text, (0, self.tab_height - self.bottom_banner_height))
         surface.blit(self.maze.maze_surface, (self.maze.x, self.maze.y))

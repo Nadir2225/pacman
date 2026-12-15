@@ -18,8 +18,8 @@ class Game:
         self.data = data
         pygame.init()
         screen_info = pygame.display.Info()
-        self.window_width = screen_info.current_w - 100
-        self.window_height = screen_info.current_h - 100
+        self.window_width = screen_info.current_w - 300
+        self.window_height = screen_info.current_h - 300
         # self.window_width = 1000
         # self.window_height = 600
         self.window_surface = pygame.display.set_mode((self.window_width, self.window_height))

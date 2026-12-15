@@ -117,7 +117,7 @@ class MazeSurface:
 
     def draw(self) -> None:
         self.maze_surface.fill(MAZE_BACKGROUND_COLOR)
-        center = self.get_center_playable_cell()
+        self.get_center_playable_cell()
         for row_cells in self.maze_cells:
             for cell in row_cells:
                 cell.draw(self.maze_surface)
