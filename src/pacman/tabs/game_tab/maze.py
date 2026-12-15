@@ -43,12 +43,16 @@ class MazeSurface:
     def make_cells(self) -> list[list[Cell]]:
         maze_cells = []
         y: float = 0
+        i = 0
         for row_bits in self.maze_grid:
+            k = 0
             row_cells = []
             x: float = 0
             for cell_bits in row_bits:
                 bits = format(cell_bits, "04b")
                 # left bottom right top
+                is_first_last_row = i == 0 or i == len(self.maze_grid) - 1
+                is_first_last_cell = k == 0 or k == len(row_bits) - 1
                 row_cells.append(
                     Cell(
                         cell_size=self.cell_size,
@@ -58,14 +62,16 @@ class MazeSurface:
                         bottom_wall=bits[1] == "1",
                         left_wall=bits[0] == "1",
                         right_wall=bits[2] == "1",
-                        gum=False,
-                        is_super=False,
+                        gum=True,
+                        is_super=is_first_last_row and is_first_last_cell,
                         wall_color=self.wall_color
                     )
                 )
                 x += self.cell_size - (self.cell_size / WALL_THICKNESS_RATIO)
+                k += 1
             y += self.cell_size - (self.cell_size / WALL_THICKNESS_RATIO)
             maze_cells.append(row_cells)
+            i += 1
         return maze_cells
 
     def get_center_playable_cell(self) -> tuple:
@@ -98,6 +104,7 @@ class MazeSurface:
             return (0, 0, Directions.RIGHT)
 
         center = min(playable_cells, key=lambda item: item[0])[1]
+        center.gum = False
         if not center.top_wall:
             direction = Directions.UP
         elif not center.bottom_wall:

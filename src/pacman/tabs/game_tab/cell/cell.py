@@ -35,6 +35,11 @@ class Cell:
         )
         self.walls: list[Wall] = self.make_walls()
         self.center = (self.x + self.cell_size / 2, self.y + self.cell_size / 2)
+        # noticeeee
+        size = 16 if self.is_super else 6
+        size = 16 if self.is_super else 6
+        self.gum_rect = pygame.Rect(0, 0, size, size)
+        self.gum_rect.center = self.center
 
     def make_walls(self) -> list[Wall]:
         walls = []
@@ -51,13 +56,21 @@ class Cell:
     def draw(self, maze_surface: pygame.Surface) -> None:
         if len(self.walls) == 4:
             self.cell_surface.fill(CLOSED_CELL_COLOR)
+            self.gum = False
         for wall in self.walls:
             wall.draw(self.cell_surface)
         maze_surface.blit(self.cell_surface, (self.x, self.y))
         if self.gum:
-            gum_rect = pygame.Rect(0, 0, 6, 6)
-            gum_rect.center = self.center
-            pygame.draw.rect(maze_surface, "white", gum_rect)
+            size = 16 if self.is_super else 6
+            size = 16 if self.is_super else 6
+            self.gum_rect = pygame.Rect(0, 0, size, size)
+            self.gum_rect.center = self.center
+            pygame.draw.circle(
+                maze_surface,
+                "white",
+                self.gum_rect.center,
+                size / 2
+            )
 
 
     def __eq__(self, value):

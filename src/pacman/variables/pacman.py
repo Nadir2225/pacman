@@ -10,7 +10,7 @@ class Directions(Enum):
     RIGHT = 2
     LEFT = -2
 
-from src.pacman.tabs.game_tab.maze import MazeSurface
+from src.pacman.tabs.game_tab.maze import MAZE_BACKGROUND_COLOR, MazeSurface
 
 class Pacman:
     def __init__(self, x: float, y: float, direction: Directions, cell_size: float, maze: MazeSurface):
@@ -19,11 +19,13 @@ class Pacman:
         self.started = False
         self.moving = False
         self.direction = direction
-        self.speed = 2
+        self.speed = 3
         self.center = (self.x + cell_size / 2, self.y + cell_size / 2)
         self.cell_size = cell_size
         self.maze = maze
         self.next_move: Directions | None = None
+        self.open_mouth = False
+        self.animation_time = 0
 
 
     def move_forward(self):
@@ -85,6 +87,41 @@ class Pacman:
                         self.x += self.speed
         self.center = (self.x + self.cell_size / 2, self.y + self.cell_size / 2)
 
+    def get_mouth_coords(self, x: float, y: float, radius: float):
+        wide = radius * .8
+        match self.direction:
+            case Directions.UP:
+                return [
+                    (x, y),
+                    (x - wide, y - radius),
+                    (x + wide, y - radius),
+                ]
+            case Directions.DOWN:
+                return [
+                    (x, y),
+                    (x - wide, y + radius),
+                    (x + wide, y + radius),
+                ]
+            case Directions.LEFT:
+                return [
+                    (x, y),
+                    (x - radius, y - wide),
+                    (x - radius, y + wide),
+                ]
+            case Directions.RIGHT:
+                return [
+                    (x, y),
+                    (x + radius, y - wide),
+                    (x + radius, y + wide),
+                ]
+
+    def update_animation(self, dt):
+        self.animation_time += dt
+        if self.animation_time >= 100:
+            self.animation_time = 0
+            self.open_mouth = not self.open_mouth
+
+
 
     def draw(self, maze_surface: pygame.Surface, cell_size: float) -> None:
         vertical_position = 0
@@ -105,4 +142,18 @@ class Pacman:
         pacman_rect = pygame.Rect(0, 0, real_cell_size * 0.92, real_cell_size  * 0.92)
         pacman_rect.center = (pacman_x, pacman_y)
 
-        pygame.draw.circle(maze_surface, "yellow", pacman_rect.center, real_cell_size  * 0.92 / 2)
+        radius = real_cell_size  * 0.92 / 2
+
+        for row in self.maze.maze_cells:
+            for cell in row:
+                if pacman_rect.colliderect(cell.gum_rect):
+                    cell.gum = False
+
+        pygame.draw.circle(maze_surface, "yellow", pacman_rect.center, radius)
+
+        if self.moving and self.open_mouth:
+            pygame.draw.polygon(
+                maze_surface,
+                MAZE_BACKGROUND_COLOR,
+                self.get_mouth_coords(pacman_rect.center[0], pacman_rect.center[1], radius)
+            )

@@ -176,10 +176,13 @@ class Game:
 
     def run(self) -> None:
         while self.running:
+            dt = self.clock.tick(60)
             self.events()
+            
             if self.current_tab == GAME_TAB:
                 keys = pygame.key.get_pressed()
                 game_tab: GameTab = self.tabs[self.current_tab]
+                game_tab.pacman.update_animation(dt)
                 if keys[pygame.K_UP]:
                     game_tab.pacman.moving = True
                     if abs(game_tab.pacman.direction.value) == 1:
@@ -208,7 +211,5 @@ class Game:
                             game_tab.pacman.direction = Directions.RIGHT
                     else:
                         game_tab.pacman.next_move = Directions.RIGHT
-                print(game_tab.pacman.next_move)
                 game_tab.pacman.move_forward()
             self.draw()
-            self.clock.tick(60)
