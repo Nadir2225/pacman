@@ -208,6 +208,7 @@ class Game:
                             game_tab.pacman.direction = Directions.RIGHT
                     else:
                         game_tab.pacman.next_move = Directions.RIGHT
+                print(game_tab.pacman.next_move)
                 game_tab.pacman.move_forward()
             self.draw()
             self.clock.tick(60)

@@ -49,16 +49,19 @@ class Pacman:
                     case Directions.UP:
                         if not reached_celll.top_wall:
                             self.direction = self.next_move
+                            self.next_move = None
                     case Directions.DOWN:
                         if not reached_celll.bottom_wall:
                             self.direction = self.next_move
+                            self.next_move = None
                     case Directions.LEFT:
                         if not reached_celll.left_wall:
                             self.direction = self.next_move
+                            self.next_move = None
                     case Directions.RIGHT:
                         if not reached_celll.right_wall:
                             self.direction = self.next_move
-                self.next_move = None
+                            self.next_move = None
             match self.direction:
                 case Directions.UP:
                     if reached_celll.top_wall:
