@@ -1,7 +1,7 @@
 import pygame
+from src.pacman.models.directions import Directions # type: ignore
 from src.pacman.tabs.game_tab.cell.cell import Cell
 from src.pacman.tabs.game_tab.cell.wall import WALL_THICKNESS_RATIO
-from src.pacman.variables.pacman import Directions
 
 MAZE_BACKGROUND_COLOR = (15, 40, 50)
 
@@ -31,13 +31,54 @@ class MazeSurface:
         self.wall_color = wall_color
         self.maze_cells = self.make_cells()
 
-    def get_cell(self, center: tuple[float, float], speed: int) -> Cell | None:
-        for row in self.maze_cells:
-            for cell in row:
-                x_scope = center[0] >= cell.center[0] - speed and center[0] <= cell.center[0]
-                y_scope = center[1] >= cell.center[1] - speed and center[1] <= cell.center[1]
-                if x_scope and y_scope:
-                    return cell
+
+    def get_cell(self, center: tuple[float, float], direction: Directions, speed: float) -> Cell | None:
+        def calculate_col_row(center_pos: float):
+            spacing = self.cell_size - self.cell_size / WALL_THICKNESS_RATIO
+            return (center_pos - (self.cell_size / 2)) / spacing
+        col = 0
+        row = 0
+        if abs(direction.value) == 1:
+            col_float = calculate_col_row(center[0])
+            col = round(col_float)
+            if abs(col_float - col) > 0.01:
+                return None
+            
+            if col < 0 or col >= len(self.maze_cells[0]):
+                return None 
+        else:
+            row_float = calculate_col_row(center[1])
+            row = round(row_float)
+            if abs(row_float - row) > 0.01:
+                return None
+            
+            if row < 0 or row >= len(self.maze_cells):
+                return None 
+
+        
+        match direction:
+            case Directions.UP:
+                for row in self.maze_cells:
+                    cell = row[col]
+                    y_scope = center[1] <= cell.center[1] + speed and center[1] >= cell.center[1]
+                    if y_scope:
+                        return cell
+            case Directions.DOWN:
+                for row in self.maze_cells:
+                    cell = row[col]
+                    y_scope = center[1] >= cell.center[1] - speed and center[1] <= cell.center[1]
+                    if y_scope:
+                        return cell
+            case Directions.LEFT:
+                for cell in self.maze_cells[row]:
+                    x_scope = center[0] <= cell.center[0] + speed and center[0] >= cell.center[0]
+                    if x_scope:
+                        return cell
+            case Directions.RIGHT:
+                for cell in self.maze_cells[row]:
+                    x_scope = center[0] >= cell.center[0] - speed and center[0] <= cell.center[0]
+                    if x_scope:
+                        return cell
         return None
 
     def make_cells(self) -> list[list[Cell]]:
@@ -101,7 +142,7 @@ class MazeSurface:
                     playable_cells.append((distance, cell))
 
         if not playable_cells:
-            return (0, 0, Directions.RIGHT)
+            return (0, 0, Directions.RIGHT, None)
 
         center = min(playable_cells, key=lambda item: item[0])[1]
         center.gum = False
@@ -113,7 +154,7 @@ class MazeSurface:
             direction = Directions.LEFT
         else:
             direction = Directions.RIGHT
-        return (center.x, center.y, direction)
+        return (center.x, center.y, direction, center)
 
     def draw(self) -> None:
         self.maze_surface.fill(MAZE_BACKGROUND_COLOR)

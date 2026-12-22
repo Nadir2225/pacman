@@ -1,5 +1,6 @@
 import pygame
 from mazegenerator import MazeGenerator
+from src.pacman.variables.ghost import BlueGhost, PinkGhost, RedGhost, YellowGhost
 from src.pacman.variables.pacman import Pacman
 from src.parse_validate_data.data_container import Data
 from src.pacman.tabs.game_tab.maze import MazeSurface
@@ -67,9 +68,44 @@ class GameTab:
             y = self.maze.get_center_playable_cell()[1],
             direction=self.maze.get_center_playable_cell()[2],
             cell_size=self.cell_size,
-            maze=self.maze
+            maze=self.maze,
+            reached_cell=self.maze.get_center_playable_cell()[3]
         )
         self.score = 0
+        self.ghosts = [
+            RedGhost(
+                x = self.maze.maze_cells[1][0].x,
+                y = self.maze.maze_cells[1][0].y,
+                # direction=self.maze.get_center_playable_cell()[2],
+                cell_size=self.cell_size,
+                maze=self.maze,
+                pacman=self.pacman
+            ),
+            BlueGhost(
+                x = self.maze.maze_cells[-1][1].x,
+                y = self.maze.maze_cells[-1][1].y,
+                # direction=self.maze.get_center_playable_cell()[2],
+                cell_size=self.cell_size,
+                maze=self.maze,
+                pacman=self.pacman
+            ),
+            PinkGhost(
+                x = self.maze.maze_cells[-2][-1].x,
+                y = self.maze.maze_cells[-2][-1].y,
+                # direction=self.maze.get_center_playable_cell()[2],
+                cell_size=self.cell_size,
+                maze=self.maze,
+                pacman=self.pacman
+            ),
+            YellowGhost(
+                x = self.maze.maze_cells[0][-2].x,
+                y = self.maze.maze_cells[0][-2].y,
+                # direction=self.maze.get_center_playable_cell()[2],
+                cell_size=self.cell_size,
+                maze=self.maze,
+                pacman=self.pacman
+            ),
+        ]
 
     def generate_maze(
         self, level_columns: int, level_rows: int, seed: int
@@ -83,7 +119,10 @@ class GameTab:
 
     def draw(self, surface: pygame.Surface) -> None:
         self.maze.draw()
-        ate_gum = self.pacman.draw(self.maze.maze_surface, self.cell_size)
+        for ghost in self.ghosts:
+            ghost.draw()
+        ate_gum = self.pacman.draw()
+        # self.ghosts.draw()
         if ate_gum[0]:
             self.score += self.data.points_per_super_pacgum if ate_gum[1] else self.data.points_per_pacgum
         font = pygame.font.Font(None, 24)

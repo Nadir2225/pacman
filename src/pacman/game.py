@@ -1,9 +1,9 @@
 import pygame
+from src.pacman.models.directions import Directions # type: ignore
 from src.pacman.tabs.main_menu_tab import MainMenu
 from src.pacman.tabs.view_highscores_tab import ViewHighScores
 from src.pacman.tabs.instructions_tab import Instructions
 from src.pacman.tabs.game_tab.game_tab import GameTab
-from src.pacman.variables.pacman import Directions
 from src.parse_validate_data.data_container import Data
 
 # Index of each tab in self.tabs, used by self.current_tab.
@@ -18,8 +18,8 @@ class Game:
         self.data = data
         pygame.init()
         screen_info = pygame.display.Info()
-        self.window_width = screen_info.current_w - 300
-        self.window_height = screen_info.current_h - 300
+        self.window_width = screen_info.current_w - 200
+        self.window_height = screen_info.current_h - 200
         # self.window_width = 1000
         # self.window_height = 600
         self.window_surface = pygame.display.set_mode((self.window_width, self.window_height))
@@ -185,6 +185,9 @@ class Game:
                 game_tab.pacman.update_animation(dt)
                 if keys[pygame.K_UP]:
                     game_tab.pacman.moving = True
+                    for ghost in game_tab.ghosts:
+                        if not ghost.started:
+                            ghost.started = True
                     if abs(game_tab.pacman.direction.value) == 1:
                         if game_tab.pacman.direction == Directions.DOWN:
                             game_tab.pacman.direction = Directions.UP
@@ -192,6 +195,9 @@ class Game:
                         game_tab.pacman.next_move = Directions.UP
                 if keys[pygame.K_DOWN]:
                     game_tab.pacman.moving = True
+                    for ghost in game_tab.ghosts:
+                        if not ghost.started:
+                            ghost.started = True
                     if abs(game_tab.pacman.direction.value) == 1:
                         if game_tab.pacman.direction == Directions.UP:
                             game_tab.pacman.direction = Directions.DOWN
@@ -199,6 +205,9 @@ class Game:
                         game_tab.pacman.next_move = Directions.DOWN
                 if keys[pygame.K_LEFT]:
                     game_tab.pacman.moving = True
+                    for ghost in game_tab.ghosts:
+                        if not ghost.started:
+                            ghost.started = True
                     if abs(game_tab.pacman.direction.value) == 2:
                         if game_tab.pacman.direction == Directions.RIGHT:
                             game_tab.pacman.direction = Directions.LEFT
@@ -206,10 +215,15 @@ class Game:
                         game_tab.pacman.next_move = Directions.LEFT
                 if keys[pygame.K_RIGHT]:
                     game_tab.pacman.moving = True
+                    for ghost in game_tab.ghosts:
+                        if not ghost.started:
+                            ghost.started = True
                     if abs(game_tab.pacman.direction.value) == 2:
                         if game_tab.pacman.direction == Directions.LEFT:
                             game_tab.pacman.direction = Directions.RIGHT
                     else:
                         game_tab.pacman.next_move = Directions.RIGHT
-                game_tab.pacman.move_forward()
+                game_tab.pacman.move_forward(dt / 1000)
+                for ghost in game_tab.ghosts:
+                    ghost.move_forward(dt / 1000)
             self.draw()

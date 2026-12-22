@@ -1,9 +1,15 @@
 import pygame
+from src.pacman.models.rect import Rect # type: ignore
 from src.pacman.tabs.game_tab.cell.wall import Wall, Sides
 
 # Cells closed on all four sides are not part of the corridors (they make up
 # the solid "42" block in the middle of the maze), so they are filled in.
 CLOSED_CELL_COLOR = (14, 18, 65)
+
+GUMS = {
+    "gum": pygame.image.load("assets/pacgum.png"),
+    "supergum": pygame.image.load("assets/supergum.png")
+}
 
 
 class Cell:
@@ -38,7 +44,7 @@ class Cell:
         # noticeeee
         size = 16 if self.is_super else 6
         size = 16 if self.is_super else 6
-        self.gum_rect = pygame.Rect(0, 0, size, size)
+        self.gum_rect = Rect(0, 0, size, size)
         self.gum_rect.center = self.center
 
     def make_walls(self) -> list[Wall]:
@@ -63,16 +69,17 @@ class Cell:
         if self.gum:
             size = 16 if self.is_super else 6
             size = 16 if self.is_super else 6
-            self.gum_rect = pygame.Rect(0, 0, size, size)
+            self.gum_rect = Rect(0, 0, size, size)
             self.gum_rect.center = self.center
-            pygame.draw.circle(
-                maze_surface,
-                "white",
-                self.gum_rect.center,
-                size / 2
-            )
+            # pygame.draw.circle(
+            #     maze_surface,
+            #     "white",
+            #     self.gum_rect.center,
+            #     size / 2
+            # )
+            image = GUMS["supergum"] if self.is_super else GUMS["gum"]
+            maze_surface.blit(image, (self.gum_rect.left, self.gum_rect.top))
 
 
     def __eq__(self, value):
         return self.x == value.x and self.y == value.y
-

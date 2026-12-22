@@ -7,6 +7,10 @@
   "points_per_ghost": 200,
   "levels": [
     {
+      "width": 10,
+      "height": 10
+    },
+    {
       "width": 28,
       "height": 18
     },
