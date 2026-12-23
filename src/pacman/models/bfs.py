@@ -1,4 +1,5 @@
 from src.pacman.models.bfs_cell import BfsCell # type: ignore
+from src.pacman.models.directions import Directions
 from src.pacman.tabs.game_tab.cell.cell import Cell
 
 
@@ -81,7 +82,6 @@ class Bfs:
         }
         start = self.index[f"{start_cell.x}{start_cell.y}"]
         if not start:
-            print("tfo")
             return []
         start.visited = True
         queue: list[list[BfsCell]] = [[start]]
@@ -104,3 +104,49 @@ class Bfs:
                 if neighbor_obj.cell == end_cell:
                     return path_copy
         return []
+
+
+    def reversed_bfs(self, start_cell: Cell, end_cell: Cell, color: str) -> list:
+        ghost_neighbors = {
+            "red": [
+                (1, 0, "bottom"),
+                (-1, 0, "top"),
+                (0, 1, "right"),
+                (0, -1, "left")
+            ],
+            "pink": [
+                (0, -1, "left"),
+                (0, 1, "right"),
+                (-1, 0, "top"),
+                (1, 0, "bottom")
+            ],
+            "blue": [
+                (0, 1, "right"),
+                (0, -1, "left"),
+                (1, 0, "bottom"),
+                (-1, 0, "top")
+            ],
+            "yellow": [
+                (-1, 0, "top"),
+                (1, 0, "bottom"),
+                (0, -1, "left"),
+                (0, 1, "right")
+            ]
+        }
+        start = self.index[f"{start_cell.x}{start_cell.y}"]
+        if not start:
+            return []
+        neighbors = []
+        for neighbor in ghost_neighbors[color]:
+            neighbor_obj = self.get_neighbor(start, neighbor)
+            if not neighbor_obj:
+                continue
+            if self.share_wall(start_cell, neighbor_obj.cell, neighbor[2]):
+                continue
+            neighbors.append(neighbor_obj)
+        neighbors_w_length = []
+        for neighbor in neighbors:
+            path = self.bfs(neighbor.cell, end_cell, color)
+            neighbors_w_length.append((len(path), neighbor))
+
+        return [start, max(neighbors_w_length, key= lambda item: item[0])[1]]

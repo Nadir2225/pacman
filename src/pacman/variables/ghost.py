@@ -120,7 +120,7 @@ class RedGhost(Ghost):
             self.x = reached_cell.x
             self.y = reached_cell.y
             self.center = reached_cell.center
-            path = Ghost.bfs.bfs(reached_cell, target, "red")
+            path = self.bfs.reversed_bfs(reached_cell, target, "red") if self.edible else self.bfs.bfs(reached_cell, target, "red")
             if len(path) > 1:
                 self.direction = self.get_next_direction(path[0], path[1])
                 match self.direction:
@@ -197,46 +197,60 @@ class BlueGhost(Ghost):
             # path = self.bfs(reached_cell, target, "blue")
             # if len(path) > 1:
                 # self.direction = self.get_next_direction(path[0], path[1])
-            opposite = {
-                Directions.UP: Directions.DOWN,
-                Directions.DOWN: Directions.UP,
-                Directions.LEFT: Directions.RIGHT,
-                Directions.RIGHT: Directions.LEFT
-            }
+            if not self.edible:
+                opposite = {
+                    Directions.UP: Directions.DOWN,
+                    Directions.DOWN: Directions.UP,
+                    Directions.LEFT: Directions.RIGHT,
+                    Directions.RIGHT: Directions.LEFT
+                }
 
-            directions = []
+                directions = []
 
-            if not reached_cell.top_wall:
-                directions.append(Directions.UP)
-            if not reached_cell.bottom_wall:
-                directions.append(Directions.DOWN)
-            if not reached_cell.left_wall:
-                directions.append(Directions.LEFT)
-            if not reached_cell.right_wall:
-                directions.append(Directions.RIGHT)
+                if not reached_cell.top_wall:
+                    directions.append(Directions.UP)
+                if not reached_cell.bottom_wall:
+                    directions.append(Directions.DOWN)
+                if not reached_cell.left_wall:
+                    directions.append(Directions.LEFT)
+                if not reached_cell.right_wall:
+                    directions.append(Directions.RIGHT)
 
-            if len(directions) > 1 and opposite[self.direction] in directions:
-                directions.remove(opposite[self.direction])
+                if len(directions) > 1 and opposite[self.direction] in directions:
+                    directions.remove(opposite[self.direction])
 
-            if self.direction in directions and len(directions) > 1:
-                if random.random() < 0.7:
-                    direction = self.direction
+                if self.direction in directions and len(directions) > 1:
+                    if random.random() < 0.7:
+                        direction = self.direction
+                    else:
+                        directions.remove(self.direction)
+                        direction = random.choice(directions)
                 else:
-                    directions.remove(self.direction)
                     direction = random.choice(directions)
-            else:
-                direction = random.choice(directions)
 
-            self.direction = direction
-            match self.direction:
-                case Directions.UP:
-                    self.y -= self.speed * dt
-                case Directions.DOWN:
-                    self.y += self.speed * dt
-                case Directions.LEFT:
-                    self.x -= self.speed * dt
-                case Directions.RIGHT:
-                    self.x += self.speed * dt
+                self.direction = direction
+                match self.direction:
+                    case Directions.UP:
+                        self.y -= self.speed * dt
+                    case Directions.DOWN:
+                        self.y += self.speed * dt
+                    case Directions.LEFT:
+                        self.x -= self.speed * dt
+                    case Directions.RIGHT:
+                        self.x += self.speed * dt
+            else:
+                path = self.bfs.reversed_bfs(reached_cell, target, "blue")
+                if len(path) > 1:
+                    self.direction = self.get_next_direction(path[0], path[1])
+                    match self.direction:
+                        case Directions.UP:
+                            self.y -= self.speed * dt
+                        case Directions.DOWN:
+                            self.y += self.speed * dt
+                        case Directions.LEFT:
+                            self.x -= self.speed * dt
+                        case Directions.RIGHT:
+                            self.x += self.speed * dt
         
         self.center = (self.x + self.cell_size / 2, self.y + self.cell_size / 2)
 
@@ -298,7 +312,7 @@ class PinkGhost(Ghost):
             self.x = reached_cell.x
             self.y = reached_cell.y
             self.center = reached_cell.center
-            path = Ghost.bfs.bfs(reached_cell, target, "pink")
+            path = self.bfs.reversed_bfs(reached_cell, target, "pink") if self.edible else self.bfs.bfs(reached_cell, target, "pink")
             if len(path) > 1:
                 self.direction = self.get_next_direction(path[0], path[1])
                 match self.direction:
@@ -371,7 +385,7 @@ class YellowGhost(Ghost):
             self.x = reached_cell.x
             self.y = reached_cell.y
             self.center = reached_cell.center
-            path = self.bfs.bfs(reached_cell, target, "yellow")
+            path = self.bfs.reversed_bfs(reached_cell, target, "yellow") if self.edible else self.bfs.bfs(reached_cell, target, "yellow")
             if len(path) > 1:
                 self.direction = self.get_next_direction(path[0], path[1])
                 match self.direction:
