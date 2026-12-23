@@ -183,6 +183,8 @@ class Game:
                 keys = pygame.key.get_pressed()
                 game_tab: GameTab = self.tabs[self.current_tab]
                 game_tab.pacman.update_animation(dt)
+                for ghost in game_tab.ghosts:
+                    ghost.update_edibality(dt)
                 if keys[pygame.K_UP]:
                     game_tab.pacman.moving = True
                     for ghost in game_tab.ghosts:

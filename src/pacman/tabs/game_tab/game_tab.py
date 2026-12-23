@@ -125,6 +125,11 @@ class GameTab:
         # self.ghosts.draw()
         if ate_gum[0]:
             self.score += self.data.points_per_super_pacgum if ate_gum[1] else self.data.points_per_pacgum
+        if ate_gum[1]:
+            for ghost in self.ghosts:
+                ghost.edible = True
+                ghost.speed = self.cell_size * 1.2
+                ghost.edibality_time = 0
         font = pygame.font.Font(None, 24)
 
         text = font.render(f"Score: {self.score}", True, "white")

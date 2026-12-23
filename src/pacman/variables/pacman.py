@@ -171,11 +171,11 @@ class Pacman:
             #     MAZE_BACKGROUND_COLOR,
             #     self.get_mouth_coords(pacman_rect.center[0], pacman_rect.center[1], radius)
             # )
-            image = pygame.image.load(f"assets/open_mouth_{self.get_pacman_size()}_{direction}.png") # type: ignore
+            image = pygame.image.load(f"assets/open_{self.get_pacman_size()}_{direction}.png") # type: ignore
             # image = pygame.image.load(f"assets/open_mouth_6.png")
             self.maze.maze_surface.blit(image, (pacman_rect.center[0] - (size/2), pacman_rect.center[1] - (size/2)))
         else:
-            image = pygame.image.load(f"assets/circle_{self.get_pacman_size()}.png")
+            image = pygame.image.load(f"assets/close_{self.get_pacman_size()}_{direction}.png")
             # image = pygame.image.load(f"assets/circle_6.png")
             self.maze.maze_surface.blit(image, (pacman_rect.center[0] - (size/2), pacman_rect.center[1] - (size/2)))
         return ate_gum
