@@ -1,9 +1,13 @@
 import pygame
 from src.pacman.models.directions import Directions # type: ignore
+from src.pacman.tabs.game_tab.cell.wall import WALL_THICKNESS_RATIO
+from src.pacman.tabs.game_tab.maze import MazeSurface
 from src.pacman.tabs.main_menu_tab import MainMenu
 from src.pacman.tabs.view_highscores_tab import ViewHighScores
 from src.pacman.tabs.instructions_tab import Instructions
 from src.pacman.tabs.game_tab.game_tab import GameTab
+from src.pacman.variables.ghost import BlueGhost, PinkGhost, RedGhost, YellowGhost
+from src.pacman.variables.pacman import Pacman
 from src.parse_validate_data.data_container import Data
 
 # Index of each tab in self.tabs, used by self.current_tab.
@@ -182,50 +186,161 @@ class Game:
             if self.current_tab == GAME_TAB:
                 keys = pygame.key.get_pressed()
                 game_tab: GameTab = self.tabs[self.current_tab]
-                game_tab.pacman.update_animation(dt)
-                for ghost in game_tab.ghosts:
-                    ghost.update_edibality(dt)
-                if keys[pygame.K_UP]:
-                    game_tab.pacman.moving = True
+                if (
+                    not game_tab.ate_paused 
+                    and not game_tab.eaten_paused 
+                    and not game_tab.level_won_pause 
+                    and not game_tab.game_over
+                ):
+                    game_tab.pacman.update_animation(dt)
                     for ghost in game_tab.ghosts:
-                        if not ghost.started:
-                            ghost.started = True
-                    if abs(game_tab.pacman.direction.value) == 1:
-                        if game_tab.pacman.direction == Directions.DOWN:
-                            game_tab.pacman.direction = Directions.UP
-                    else:
-                        game_tab.pacman.next_move = Directions.UP
-                if keys[pygame.K_DOWN]:
-                    game_tab.pacman.moving = True
+                        ghost.update_edibality(dt)
+                    if keys[pygame.K_UP]:
+                        game_tab.pacman.moving = True
+                        for ghost in game_tab.ghosts:
+                            if not ghost.started:
+                                ghost.started = True
+                        if abs(game_tab.pacman.direction.value) == 1:
+                            if game_tab.pacman.direction == Directions.DOWN:
+                                game_tab.pacman.direction = Directions.UP
+                        else:
+                            game_tab.pacman.next_move = Directions.UP
+                    if keys[pygame.K_DOWN]:
+                        game_tab.pacman.moving = True
+                        for ghost in game_tab.ghosts:
+                            if not ghost.started:
+                                ghost.started = True
+                        if abs(game_tab.pacman.direction.value) == 1:
+                            if game_tab.pacman.direction == Directions.UP:
+                                game_tab.pacman.direction = Directions.DOWN
+                        else:
+                            game_tab.pacman.next_move = Directions.DOWN
+                    if keys[pygame.K_LEFT]:
+                        game_tab.pacman.moving = True
+                        for ghost in game_tab.ghosts:
+                            if not ghost.started:
+                                ghost.started = True
+                        if abs(game_tab.pacman.direction.value) == 2:
+                            if game_tab.pacman.direction == Directions.RIGHT:
+                                game_tab.pacman.direction = Directions.LEFT
+                        else:
+                            game_tab.pacman.next_move = Directions.LEFT
+                    if keys[pygame.K_RIGHT]:
+                        game_tab.pacman.moving = True
+                        for ghost in game_tab.ghosts:
+                            if not ghost.started:
+                                ghost.started = True
+                        if abs(game_tab.pacman.direction.value) == 2:
+                            if game_tab.pacman.direction == Directions.LEFT:
+                                game_tab.pacman.direction = Directions.RIGHT
+                        else:
+                            game_tab.pacman.next_move = Directions.RIGHT
+                    game_tab.pacman.move_forward(dt / 1000)
                     for ghost in game_tab.ghosts:
-                        if not ghost.started:
-                            ghost.started = True
-                    if abs(game_tab.pacman.direction.value) == 1:
-                        if game_tab.pacman.direction == Directions.UP:
-                            game_tab.pacman.direction = Directions.DOWN
+                        ghost.move_forward(dt / 1000)
+                else:
+                    game_tab.update_pause(dt)
+                if (
+                    not game_tab.ate_paused 
+                    and not game_tab.eaten_paused 
+                    and game_tab.game_over
+                ):
+                    self.tabs[3] = GameTab(
+                        self.window_width,
+                        self.window_height,
+                        self.data
+                    )
+                    self.current_tab = 0
+
+                if game_tab.level_won_pause:
+                    reached_level = game_tab.level
+                    if reached_level >= len(game_tab.levels):
+                        game_tab.game_over = True
                     else:
-                        game_tab.pacman.next_move = Directions.DOWN
-                if keys[pygame.K_LEFT]:
-                    game_tab.pacman.moving = True
-                    for ghost in game_tab.ghosts:
-                        if not ghost.started:
-                            ghost.started = True
-                    if abs(game_tab.pacman.direction.value) == 2:
-                        if game_tab.pacman.direction == Directions.RIGHT:
-                            game_tab.pacman.direction = Directions.LEFT
-                    else:
-                        game_tab.pacman.next_move = Directions.LEFT
-                if keys[pygame.K_RIGHT]:
-                    game_tab.pacman.moving = True
-                    for ghost in game_tab.ghosts:
-                        if not ghost.started:
-                            ghost.started = True
-                    if abs(game_tab.pacman.direction.value) == 2:
-                        if game_tab.pacman.direction == Directions.LEFT:
-                            game_tab.pacman.direction = Directions.RIGHT
-                    else:
-                        game_tab.pacman.next_move = Directions.RIGHT
-                game_tab.pacman.move_forward(dt / 1000)
-                for ghost in game_tab.ghosts:
-                    ghost.move_forward(dt / 1000)
+                        self.tabs[3].level_columns = self.tabs[3].levels[self.tabs[3].level].width
+                        self.tabs[3].level_rows = self.tabs[3].levels[self.tabs[3].level].height
+                        self.tabs[3].maze_grid = self.tabs[3].generate_maze(
+                            self.tabs[3].level_columns, self.tabs[3].level_rows, self.tabs[3].data.seed
+                        )
+                        self.tabs[3].bottom_banner_height = self.tabs[3].tab_height / 20
+                        cell_size_by_width = self.tabs[3].tab_width / self.tabs[3].level_columns
+                        cell_size_by_height = (
+                            (self.tabs[3].tab_height - self.tabs[3].bottom_banner_height) / self.tabs[3].level_rows
+                        )
+                        # Keep the maze square: fit it to whichever axis is the tightest, then
+                        # grow the cell by the wall it shares with its neighbour.
+                        if cell_size_by_width > cell_size_by_height:
+                            self.tabs[3].cell_size = cell_size_by_height + (
+                                cell_size_by_height / WALL_THICKNESS_RATIO
+                            )
+                        else:
+                            self.tabs[3].cell_size = cell_size_by_width + (
+                                cell_size_by_width / WALL_THICKNESS_RATIO
+                            )
+                        wall_thickness = (self.tabs[3].cell_size / WALL_THICKNESS_RATIO)
+                        self.maze_width = (
+                            ((self.tabs[3].cell_size - wall_thickness) * self.tabs[3].level_columns)
+                            + wall_thickness
+                        )
+                        self.maze_height = (
+                            ((self.tabs[3].cell_size - wall_thickness) * self.tabs[3].level_rows)
+                            + wall_thickness
+                        )
+                        self.maze_x = (self.tabs[3].tab_width - self.maze_width) / 2
+                        self.maze_y = (
+                            self.tabs[3].tab_height - (self.maze_height + self.tabs[3].bottom_banner_height)
+                        ) / 2
+                        self.tabs[3].maze = MazeSurface(
+                            self.maze_width,
+                            self.maze_height,
+                            self.maze_x,
+                            self.maze_y,
+                            self.tabs[3].bottom_banner_height,
+                            self.tabs[3].cell_size,
+                            self.tabs[3].maze_grid,
+                            (255, 255, 255)
+                        )
+                        self.tabs[3].pacman = Pacman(
+                            x = self.tabs[3].maze.get_center_playable_cell()[0],
+                            y = self.tabs[3].maze.get_center_playable_cell()[1],
+                            direction=self.tabs[3].maze.get_center_playable_cell()[2],
+                            cell_size=self.tabs[3].cell_size,
+                            maze=self.tabs[3].maze,
+                            reached_cell=self.tabs[3].maze.get_center_playable_cell()[3]
+                        )
+                        self.tabs[3].ghosts = [
+                            RedGhost(
+                                x = self.tabs[3].maze.maze_cells[1][0].x,
+                                y = self.tabs[3].maze.maze_cells[1][0].y,
+                                # direction=self.maze.get_center_playable_cell()[2],
+                                cell_size=self.tabs[3].cell_size,
+                                maze=self.tabs[3].maze,
+                                pacman=self.tabs[3].pacman
+                            ),
+                            BlueGhost(
+                                x = self.tabs[3].maze.maze_cells[-1][1].x,
+                                y = self.tabs[3].maze.maze_cells[-1][1].y,
+                                # direction=self.maze.get_center_playable_cell()[2],
+                                cell_size=self.tabs[3].cell_size,
+                                maze=self.tabs[3].maze,
+                                pacman=self.tabs[3].pacman
+                            ),
+                            PinkGhost(
+                                x = self.tabs[3].maze.maze_cells[-2][-1].x,
+                                y = self.tabs[3].maze.maze_cells[-2][-1].y,
+                                # direction=self.maze.get_center_playable_cell()[2],
+                                cell_size=self.tabs[3].cell_size,
+                                maze=self.tabs[3].maze,
+                                pacman=self.tabs[3].pacman
+                            ),
+                            YellowGhost(
+                                x = self.tabs[3].maze.maze_cells[0][-2].x,
+                                y = self.tabs[3].maze.maze_cells[0][-2].y,
+                                # direction=self.maze.get_center_playable_cell()[2],
+                                cell_size=self.tabs[3].cell_size,
+                                maze=self.tabs[3].maze,
+                                pacman=self.tabs[3].pacman
+                            ),
+                        ]
+                        game_tab.level_won_pause = False
             self.draw()

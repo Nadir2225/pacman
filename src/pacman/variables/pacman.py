@@ -22,6 +22,28 @@ class Pacman:
         self.open_mouth = False
         self.animation_time = 0
         self.reached_cell = reached_cell
+        real_cell_size = self.cell_size - (2 * (self.cell_size / WALL_THICKNESS_RATIO))
+        self.pacman_rect = Rect(0, 0, real_cell_size * 0.8, real_cell_size  * 0.8)
+        self.spawn_value = {
+            "x": self.x,
+            "y": self.y,
+            "direction": self.direction,
+            "center": self.center,
+            "reached_cell": reached_cell,
+        }
+
+
+    def respawn(self):
+        self.x = self.spawn_value["x"]
+        self.y = self.spawn_value["y"]
+        self.direction: Directions= self.spawn_value["direction"]
+        self.center = self.spawn_value["center"]
+        self.reached_cell = self.spawn_value["reached_cell"]
+        self.next_move: Directions | None = None
+        self.started = False
+        self.moving = False
+        self.open_mouth = False
+        self.animation_time = 0
 
 
     def move_forward(self, dt: float):
@@ -149,15 +171,12 @@ class Pacman:
         pacman_x = self.x + self.cell_size / 2
         pacman_y = self.y + self.cell_size / 2
 
-        real_cell_size = self.cell_size - (2 * (self.cell_size / WALL_THICKNESS_RATIO))
-        pacman_rect = Rect(0, 0, real_cell_size * 0.92, real_cell_size  * 0.92)
-        pacman_rect.center = (pacman_x, pacman_y)
-
-        radius = real_cell_size  * 0.92 / 2
+        
+        self.pacman_rect.center = (pacman_x, pacman_y)
         
         for row in self.maze.maze_cells:
             for cell in row:
-                if pacman_rect.colliderect(cell.gum_rect):
+                if self.pacman_rect.colliderect(cell.gum_rect):
                     if cell.gum:
                         cell.gum = False
                         ate_gum = (True, cell.is_super)      
@@ -173,9 +192,9 @@ class Pacman:
             # )
             image = pygame.image.load(f"assets/open_{self.get_pacman_size()}_{direction}.png") # type: ignore
             # image = pygame.image.load(f"assets/open_mouth_6.png")
-            self.maze.maze_surface.blit(image, (pacman_rect.center[0] - (size/2), pacman_rect.center[1] - (size/2)))
+            self.maze.maze_surface.blit(image, (self.pacman_rect.center[0] - (size/2), self.pacman_rect.center[1] - (size/2)))
         else:
             image = pygame.image.load(f"assets/close_{self.get_pacman_size()}_{direction}.png")
             # image = pygame.image.load(f"assets/circle_6.png")
-            self.maze.maze_surface.blit(image, (pacman_rect.center[0] - (size/2), pacman_rect.center[1] - (size/2)))
+            self.maze.maze_surface.blit(image, (self.pacman_rect.center[0] - (size/2), self.pacman_rect.center[1] - (size/2)))
         return ate_gum

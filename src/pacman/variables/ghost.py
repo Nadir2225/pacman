@@ -31,6 +31,12 @@ class Ghost(ABC):
         self.edibality_time = 0
         Ghost.ghosts.append(self)
         Ghost.bfs = Bfs(self.maze.maze_cells)
+        self.spawn_value = {
+            "x": self.x,
+            "y": self.y,
+            "direction": self.direction,
+            "center": self.center
+        }
 
     def get_next_direction(self, cell1: BfsCell, to_visit: BfsCell) -> Directions:
             if (
@@ -62,6 +68,17 @@ class Ghost(ABC):
                 return size
         return 6
 
+    def respawn(self):
+        self.x = self.spawn_value["x"]
+        self.y = self.spawn_value["y"]
+        self.direction: Directions= self.spawn_value["direction"]
+        self.center = self.spawn_value["center"]
+        self.started = False
+        self.moving = False
+        self.edible = False
+        self.flashed_edible = False
+        self.edibality_time = 0
+
     def move_forward(self, dt: float):
         pass
 
@@ -74,7 +91,7 @@ class Ghost(ABC):
                 self.speed = self.default_speed
 
     @abstractmethod
-    def draw(self):
+    def draw(self) -> bool:
         pass
 
 
@@ -165,6 +182,11 @@ class RedGhost(Ghost):
         else:
             image = pygame.image.load(f"assets/red_ghost_{size}.png")
         self.maze.maze_surface.blit(image, (self.ghost_rect.center[0] - (size/2), self.ghost_rect.center[1] - (size/2)))
+
+        if self.ghost_rect.colliderect(self.pacman.pacman_rect):
+            return True
+        else:
+            return False
 
 
 class BlueGhost(Ghost):
@@ -284,6 +306,10 @@ class BlueGhost(Ghost):
         else:
             image = pygame.image.load(f"assets/aqua_ghost_{size}.png")
         self.maze.maze_surface.blit(image, (self.ghost_rect.center[0] - (size/2), self.ghost_rect.center[1] - (size/2)))
+        if self.ghost_rect.colliderect(self.pacman.pacman_rect):
+            return True
+        else:
+            return False
 
 
 class PinkGhost(Ghost):
@@ -357,6 +383,11 @@ class PinkGhost(Ghost):
             image = pygame.image.load(f"assets/pink_ghost_{size}.png")
         self.maze.maze_surface.blit(image, (self.ghost_rect.center[0] - (size/2), self.ghost_rect.center[1] - (size/2)))
 
+        if self.ghost_rect.colliderect(self.pacman.pacman_rect):
+            return True
+        else:
+            return False
+
 class YellowGhost(Ghost):
     def __init__(self, x: float, y: float, cell_size: float, maze: MazeSurface, pacman: Pacman):
         super().__init__(x, y, cell_size, maze, pacman)
@@ -429,3 +460,8 @@ class YellowGhost(Ghost):
         else:
             image = pygame.image.load(f"assets/yellow_ghost_{size}.png")
         self.maze.maze_surface.blit(image, (self.ghost_rect.center[0] - (size/2), self.ghost_rect.center[1] - (size/2)))
+
+        if self.ghost_rect.colliderect(self.pacman.pacman_rect):
+            return True
+        else:
+            return False

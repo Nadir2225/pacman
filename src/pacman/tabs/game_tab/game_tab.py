@@ -1,3 +1,4 @@
+import copy
 import pygame
 from mazegenerator import MazeGenerator
 from src.pacman.variables.ghost import BlueGhost, PinkGhost, RedGhost, YellowGhost
@@ -19,6 +20,7 @@ class GameTab:
         self.tab_height = window_height
         self.data: Data = data
         self.levels = data.levels
+        self.lives = data.lives
         self.level = 0
         self.level_columns = self.levels[self.level].width
         self.level_rows = self.levels[self.level].height
@@ -71,7 +73,6 @@ class GameTab:
             maze=self.maze,
             reached_cell=self.maze.get_center_playable_cell()[3]
         )
-        self.score = 0
         self.ghosts = [
             RedGhost(
                 x = self.maze.maze_cells[1][0].x,
@@ -106,6 +107,14 @@ class GameTab:
                 pacman=self.pacman
             ),
         ]
+        self.score = 0
+        self.ate_paused = False
+        self.eaten_paused = False
+        self.eaten_ghost = None
+        self.pause_time = 0
+        self.game_over = False
+        self.level_won_pause = False
+        self.cheat_mode = True
 
     def generate_maze(
         self, level_columns: int, level_rows: int, seed: int
@@ -116,20 +125,63 @@ class GameTab:
         return maze_grid
 
 
+    def update_pause(self, dt):
+            self.pause_time += dt
+            if self.pause_time >= 2000:
+                if self.eaten_paused:
+                    self.reinit_all()
+                    self.pause_time = 0
+                    self.eaten_paused = False
+                elif self.ate_paused:
+                    if self.eaten_ghost:
+                        self.pacman.respawn()
+                        self.eaten_ghost.respawn()
+                        self.eaten_ghost = None
+                    self.pause_time = 0
+                    self.ate_paused = False
+
+
+
+    def reinit_all(self):
+        self.pacman.respawn()
+        for ghost in self.ghosts:
+            ghost.respawn()
 
     def draw(self, surface: pygame.Surface) -> None:
         self.maze.draw()
         for ghost in self.ghosts:
-            ghost.draw()
+            # if ghost.draw():
+            if ghost.draw() and not self.cheat_mode:
+                if ghost.edible:
+                    if not self.ate_paused:
+                        self.score += self.data.points_per_ghost
+                    self.ate_paused = True
+                    self.eaten_ghost = ghost
+                else:
+                    if not self.eaten_paused:
+                        self.lives -= 1
+                        if self.lives <= 0:
+                            self.game_over = True
+                    self.eaten_paused = True
+                # pass
         ate_gum = self.pacman.draw()
         # self.ghosts.draw()
+        all_eaten = ate_gum[0]
         if ate_gum[0]:
             self.score += self.data.points_per_super_pacgum if ate_gum[1] else self.data.points_per_pacgum
-        if ate_gum[1]:
-            for ghost in self.ghosts:
-                ghost.edible = True
-                ghost.speed = self.cell_size * 1.2
-                ghost.edibality_time = 0
+            for row in self.maze.maze_cells:
+                for cell in row:
+                    if cell.gum:
+                        all_eaten = False
+        if all_eaten:
+            self.level_won_pause = True
+            self.level += 1
+        else:
+            if ate_gum[1] and not all_eaten:
+                for ghost in self.ghosts:
+                    ghost.edible = True
+                    ghost.speed = self.cell_size * 1.2
+                    ghost.edibality_time = 0
         font = pygame.font.Font(None, 24)
 
         text = font.render(f"Score: {self.score}", True, "white")
