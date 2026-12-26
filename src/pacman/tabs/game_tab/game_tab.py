@@ -114,7 +114,7 @@ class GameTab:
         self.pause_time = 0
         self.game_over = False
         self.level_won_pause = False
-        self.cheat_mode = True
+        self.cheat_mode = False
 
     def generate_maze(
         self, level_columns: int, level_rows: int, seed: int
@@ -134,7 +134,7 @@ class GameTab:
                     self.eaten_paused = False
                 elif self.ate_paused:
                     if self.eaten_ghost:
-                        self.pacman.respawn()
+                        # self.pacman.respawn()
                         self.eaten_ghost.respawn()
                         self.eaten_ghost = None
                     self.pause_time = 0
@@ -184,7 +184,7 @@ class GameTab:
                     ghost.edibality_time = 0
         font = pygame.font.Font(None, 24)
 
-        text = font.render(f"Score: {self.score}", True, "white")
+        text = font.render(f"Score: {self.score} ### Lives: {self.lives}", True, "white")
 
         self.maze.maze_surface.blit(text, (0, self.tab_height - self.bottom_banner_height))
         surface.blit(self.maze.maze_surface, (self.maze.x, self.maze.y))

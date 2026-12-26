@@ -245,6 +245,12 @@ class Game:
                     and not game_tab.eaten_paused 
                     and game_tab.game_over
                 ):
+                    print(f"""
+                        lives: {game_tab.lives}
+                        not game_tab.ate_paused : {not game_tab.ate_paused }
+                        not game_tab.eaten_paused : {not game_tab.eaten_paused }
+                        game_tab.game_over: {game_tab.game_over}
+                    """)
                     self.tabs[3] = GameTab(
                         self.window_width,
                         self.window_height,

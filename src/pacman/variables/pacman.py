@@ -14,6 +14,7 @@ class Pacman:
         self.started = False
         self.moving = False
         self.direction = direction
+        # self.speed = min(cell_size * 5, 400)
         self.speed = cell_size * 5
         self.center = (self.x + cell_size / 2, self.y + cell_size / 2)
         self.cell_size = cell_size
